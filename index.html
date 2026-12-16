@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Movie?</title>
+<style>
+/* The sky is a field of sound. The brightest wave in it is always your own hum. */
+:root {
+  --void: #05030f; --white: #fdfbff; --mist: #cfc6ea; --line: rgba(253, 251, 255, .34); --hot: #ffd36e;
+  --big: Futura, "Jost", "Century Gothic", "Trebuchet MS", sans-serif;
+  --text: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--void); }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--white); font: 500 17px/1.45 var(--text); display: flex; flex-direction: column; overflow-x: hidden; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; }
+#veil { position: fixed; inset: 0; z-index: -1; background: linear-gradient(rgba(5, 3, 15, .82), rgba(5, 3, 15, .62)); opacity: 0; transition: opacity .9s; }
+.told #veil { opacity: 1; }
+h1, h2, p, ol { margin: 0; padding: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--hot); outline-offset: 4px; border-radius: 6px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px clamp(18px, 4vw, 52px) 0; }
+header b { font: 500 22px/1 var(--big); }
+header div { display: flex; gap: 18px; align-items: center; font-size: 15px; color: var(--mist); }
+main { flex: 1; display: flex; flex-direction: column; width: min(1120px, 100%); margin: 0 auto; padding: 10px clamp(18px, 4vw, 52px) 34px; }
+
+#ask { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: clamp(16px, 5vh, 60px); }
+h1 { font: 500 clamp(42px, 8vw, 100px)/1 var(--big); letter-spacing: -.035em; text-wrap: balance; text-shadow: 0 2px 40px rgba(5, 3, 15, .8); }
+#hint { max-width: 33em; margin-top: 16px; text-wrap: balance; text-shadow: 0 1px 14px var(--void), 0 0 4px var(--void); }
+#rec { margin: auto 0 0; width: 168px; height: 168px; border-radius: 50%; border: 2px solid var(--white); background: rgba(5, 3, 15, .5); backdrop-filter: blur(7px); font: 500 28px/1 var(--big); transition: transform .25s, background .25s, color .25s; flex: none; }
+#rec:hover { background: var(--white); color: var(--void); transform: scale(1.04); }
+#rec small { display: block; font: 600 15px var(--text); margin-top: 7px; font-variant-numeric: tabular-nums; }
+.on #rec { background: var(--white); color: var(--void); transform: scale(.82); }
+.busy #rec { pointer-events: none; opacity: .75; }
+#say { min-height: 52px; padding-top: 16px; font-weight: 600; text-shadow: 0 1px 12px var(--void), 0 0 4px var(--void); }
+
+#got { padding-top: clamp(12px, 5vh, 56px); }
+.tag { font-weight: 600; color: var(--hot); }
+#movie { font: 500 clamp(46px, 10vw, 132px)/.94 var(--big); letter-spacing: -.045em; overflow-wrap: anywhere; text-wrap: balance; margin: 10px 0 20px -.04em; }
+#movie.long { font-size: clamp(38px, 6.6vw, 84px); line-height: 1; }
+.what { display: flex; gap: 20px; align-items: center; }
+.what img { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; flex: none; background: #1c1436; }
+#song { font-size: 21px; font-weight: 600; }
+#who { color: var(--mist); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 24px; }
+.b { background: rgba(5, 3, 15, .35); border: 1.5px solid var(--line); border-radius: 999px; padding: 9px 20px; font-weight: 600; }
+.b:hover { border-color: var(--white); }
+.b.full { background: var(--white); color: var(--void); border-color: var(--white); }
+.b.full:hover { background: var(--hot); border-color: var(--hot); }
+.b.sm { padding: 5px 13px; font-size: 15px; flex: none; }
+#others { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 34px; margin-top: 8px; }
+#others li { display: flex; gap: 13px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+#others img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex: none; background: #1c1436; }
+#others .m { font: 500 19px/1.15 var(--big); }
+#others .s { font-size: 15px; color: var(--mist); }
+#others li > div { flex: 1; min-width: 0; }
+#ortitle { margin-top: 36px; font-weight: 600; }
+#teach { margin-top: 20px; max-width: 560px; }
+#teach input { width: 100%; background: var(--white); color: var(--void); border: 0; border-radius: 10px; padding: 12px 16px; margin-top: 8px; }
+#teach ol { list-style: none; background: var(--white); color: var(--void); border-radius: 10px; margin-top: 6px; overflow: hidden; }
+#teach li button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 9px 16px; }
+#teach li button:hover, #teach li button:focus-visible { background: #e4dcfb; }
+details { max-width: 36em; text-align: left; } summary { cursor: pointer; font-weight: 600; text-align: center; padding: 4px 10px; text-shadow: 0 0 6px var(--void); }
+details ol { margin: 10px 0 18px; padding: 16px 20px 16px 40px; background: rgba(5, 3, 15, .74); border-radius: 14px; } details li { margin: 5px 0; }
+.on details, .busy details, .on .pick { visibility: hidden; }
+#which { margin: 14px 0 26px; font-size: 15px; min-height: 22px; text-shadow: 0 0 6px var(--void), 0 1px 10px var(--void); } .on #which, .busy #which { visibility: hidden; }
+.pick { display: inline-flex; margin-top: 18px; border: 1.5px solid var(--line); border-radius: 999px; background: rgba(5, 3, 15, .5); padding: 3px; margin-bottom: 24px; }
+.pick button { border: 0; background: none; border-radius: 999px; padding: 7px 16px; font-size: 15px; font-weight: 600; }
+.pick [aria-checked=true] { background: var(--white); color: var(--void); }
+dialog { border: 1.5px solid var(--line); border-radius: 18px; background: #120a2b; color: var(--white); width: min(520px, 92vw); padding: 24px 26px; }
+dialog::backdrop { background: rgba(5, 3, 15, .72); }
+dialog h2 { font: 500 30px/1.1 var(--big); margin-bottom: 8px; }
+dialog label { display: block; margin-top: 14px; font-weight: 600; }
+dialog label input { display: block; width: 100%; margin-top: 5px; background: var(--white); color: var(--void); border: 0; border-radius: 10px; padding: 11px 14px; }
+dialog .tick { display: flex; gap: 9px; align-items: center; } dialog .tick input { width: 18px; height: 18px; margin: 0; accent-color: var(--hot); } dialog .tick + label[hidden] { display: none; } #parts { margin: 12px 0 0 20px; color: var(--mist); font-size: 15px; max-height: 190px; overflow: auto; }
+dialog p { color: var(--mist); font-size: 16px; } #fsay { margin-top: 16px; }
+footer { padding: 0 clamp(18px, 4vw, 52px) 18px; font-size: 14px; color: var(--mist); text-align: center; text-shadow: 0 0 6px var(--void); }
+@media (max-width: 620px) { #size { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas><div id="veil"></div>
+<header><b>Which Movie?</b><div><span id="size"></span><button class="b sm" id="feed">Feed it a full song</button><button class="b sm" id="mute" aria-pressed="true">Sound on</button></div></header>
+<main>
+  <section id="ask">
+    <h1>Hum it. I&rsquo;ll name the movie.</h1>
+    <p id="hint">Hum it, whistle it, sing the words, la la or tum tum: any sound that carries the tune, for ten seconds or more. Any key, any speed.</p>
+    <p id="which"></p>
+    <button id="rec"><span id="label">Hum</span><small id="clock">tap to start</small></button>
+    <p id="say" role="status"></p>
+    <details id="how"><summary>How to hum so it can hear you</summary><ol>
+      <li>Use any sound you like. Only a whisper or tapping won&rsquo;t work, because they have no notes.</li>
+      <li>One sound for every note, at its right height.</li>
+      <li>Follow the singer or the lead instrument. Go up and down with the tune, don&rsquo;t keep the beat like a drum.</li>
+      <li>Go straight through the hook twice without stopping. Two rounds beat one.</li>
+      <li>Pick a key that feels easy, and don&rsquo;t jump to a higher voice halfway.</li>
+      <li>Sit a hand&rsquo;s length from the laptop in a quiet room, with no music playing.</li>
+    </ol></details>
+  </section>
+
+  <section id="got" hidden>
+    <p class="tag" id="tag"></p>
+    <h2 id="movie" tabindex="-1"></h2>
+    <div class="what"><img id="art" alt=""><div><p id="song"></p><p id="who"></p></div></div>
+    <div class="row">
+      <button class="b full" id="again">Hum another</button>
+      <button class="b" id="play">Play the song</button>
+      <button class="b" id="mine">Hear your hum</button>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <span id="right">Is that it?</span>
+      <button class="b sm" id="yes">Yes</button><button class="b sm" id="no">No, another song</button>
+      <span id="thanks" role="status"></span>
+    </div>
+    <div id="teach" hidden>
+      <label for="q">Which song was it? Type the song or the movie.</label>
+      <input id="q" autocomplete="off" spellcheck="false">
+      <ol id="found"></ol>
+    </div>
+    <p id="ortitle">It could also be</p>
+    <ol id="others"></ol>
+  </section>
+</main>
+<dialog id="box"><form method="dialog"><h2>Feed it a full song</h2>
+  <p>It listens to the whole song and keeps only the notes, so you can hum any part of it.</p>
+  <label class="tick"><input type="checkbox" id="fa"> This is a whole album or jukebox</label><label id="fsl">Song<input id="fs" autocomplete="off"></label><label>Movie<input id="fm" autocomplete="off"></label>
+  <div class="row"><button type="button" class="b full" id="tab">Listen to a browser tab</button><button type="button" class="b" id="file">Choose a file</button><input type="file" id="fi" accept="audio/*,video/*" hidden></div>
+  <p id="fsay" role="status">To use a tab: open the song in another Chrome tab, press the button, pick that tab and turn on &ldquo;share tab audio&rdquo;. Then play the song from the start.</p>
+  <ol id="parts" hidden></ol>
+  <div class="row"><button class="b sm">Close</button></div></form></dialog>
+<footer>Your recording never leaves this machine, and the sound is thrown away after the search.</footer>
+
+<script id="frag" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 R; uniform float T, level, told, busy; uniform sampler2D tune;   /* tune: pitch height of your hum, left to right; second row: how loud */
+float h1(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+float n1(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
+vec3 hue(float a){ return .56+.44*cos(6.2832*(a+vec3(0.,.36,.64))); }
+void main(){
+  vec2 uv=gl_FragCoord.xy/R; float asp=R.x/R.y; vec2 p=vec2((uv.x-.5)*asp,uv.y-.5);
+  vec3 c=mix(vec3(.018,.010,.055),vec3(.055,.014,.11),uv.y);
+  float neb=n1(p*2.1+vec2(T*.018,-T*.011))*n1(p*4.3-vec2(T*.02,0.)); c+=neb*neb*vec3(.42,.12,.70)*1.1;
+  vec2 g=gl_FragCoord.xy/2.6, id=floor(g/15.); float s=h1(id); if(s>.82){ vec2 q=fract(g/15.)-.5-(vec2(h1(id+3.),h1(id+7.))-.5)*.7; c+=vec3(.9,.92,1.)*smoothstep(.10,.0,length(q))*(s-.82)*4.*(.6+.4*sin(T*(.4+s)+s*90.)); }
+  float amp=.085+.11*level+.05*busy, mid=-.06;
+  for(int i=0;i<9;i++){ float k=float(i), a=k/9.;
+    float y=mid+(a-.5)*.36+amp*(sin(p.x*(1.5+a*1.9)+T*(.17+a*.13)+k*1.7)+.55*sin(p.x*(3.1-a)-T*(.21+.05*k)+k*2.9)+.8*(n1(vec2(p.x*1.4+k*9.,T*.12+k))-.5));
+    float d=abs(p.y-y), w=.0026+.0026*a; vec3 q=hue(.08+a*.82+T*.012+p.x*.10);
+    c+=q*(w/(d+.0024))*.72; c+=q*q*exp(-max(y-p.y,0.)*6.5)*step(p.y,y)*.085; c+=q*exp(-d*20.)*.085*(1.+level*1.6);
+  }
+  vec2 me=texture2D(tune,vec2(uv.x,.25)).ra; float on=texture2D(tune,vec2(uv.x,.75)).r;
+  if(on>.02){ float y=mid+(me.x-.5)*.56, d=abs(p.y-y); vec3 q=hue(me.x*.9+.05); c+=(vec3(1.)*.0042/(d+.0026)+q*exp(-d*13.)*.62+q*.010/(d+.012))*on; }
+  c*=1.-.35*told; c=1.-exp(-c*1.35); gl_FragColor=vec4(c,1.);
+}
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let rec = null, mic = null, an = null, stream = null, t0 = 0, trail = [], hum = null, hits = [], line = null, level = 0, told = 0, busy = 0, isBusy = false, song = null;
+const LONG = 14, W = 256, px = new Uint8Array(W * 2 * 4);
+
+/* ---------- sky ---------- */
+const cv = $('sky'), gl = cv.getContext('webgl', { antialias: false, alpha: false }); let U = {}, live = false;
+if (gl) {
+  const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; }, pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, $('frag').textContent)); gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  for (const n of ['R', 'T', 'level', 'told', 'busy', 'tune']) U[n] = gl.getUniformLocation(pr, n);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); live = gl.getProgramParameter(pr, gl.LINK_STATUS);
+} else cv.style.background = 'linear-gradient(120deg,#12063a,#5a1466,#0b3a5e)';
+function size() { const k = Math.min(devicePixelRatio || 1, 1.4); cv.width = innerWidth * k; cv.height = innerHeight * k; if (gl) gl.viewport(0, 0, cv.width, cv.height); }
+/* pts: [time 0..1, pitch in semitones or null] -> one row of heights, one row of brightness */
+function weave(pts) {
+  px.fill(0); const ok = pts.filter(p => p[1] !== null).map(p => p[1]).sort((a, b) => a - b);
+  if (ok.length > 3) {
+    const lo = ok[Math.floor(ok.length * .04)], hi = ok[Math.floor(ok.length * .96)], mid = (lo + hi) / 2, span = Math.max(9, hi - lo) * 1.25; let last = 128;
+    const H = new Float32Array(W), L = new Float32Array(W), n = new Float32Array(W); for (const [t, v] of pts) { const x = Math.min(W - 1, Math.floor(t * W)); if (v !== null) { H[x] += v; n[x]++; } }
+    for (let x = 0; x < W; x++) if (n[x]) { H[x] = Math.max(0, Math.min(1, .5 + (H[x] / n[x] - mid) / span)) * 255; L[x] = 1; } else { H[x] = -1; }
+    for (let x = 0; x < W; x++) { if (H[x] < 0) H[x] = last; last = H[x]; } for (let x = W - 2; x >= 0; x--) if (!L[x] && L[x + 1]) H[x] = H[x + 1];
+    for (let x = 0; x < W; x++) { let h = 0, l = 0, c = 0; for (let j = -2; j <= 2; j++) { const q = x + j; if (q < 0 || q >= W) continue; h += H[q]; l += L[q]; c++; } px[x * 4] = h / c; px[(x + W) * 4] = Math.min(1, l / 3) * 255; px[x * 4 + 3] = px[(x + W) * 4 + 3] = 255; }
+  }
+}
+function frame(ms) {
+  requestAnimationFrame(frame); if (!live || document.hidden) return; const want = document.body.classList.contains('told') ? 1 : 0; told += (want - told) * .05; busy += ((isBusy ? 1 : 0) - busy) * .06; if (!rec) level *= .96;
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.T, ms / 1000 * (calm ? .08 : 1) + busy * 2); gl.uniform1f(U.level, level); gl.uniform1f(U.told, told); gl.uniform1f(U.busy, busy); gl.uniform1i(U.tune, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+/* ---------- cosmic sound: never while the microphone is open ---------- */
+let AC = null, out = null, room = null, loud = true, voices = [];
+function sound() {
+  if (AC) { AC.resume(); return; } AC = new AudioContext(); out = AC.createGain(); out.gain.value = .5; out.connect(AC.destination);
+  const n = AC.sampleRate * 5, b = AC.createBuffer(2, n, AC.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let s = 0; for (let i = 0; i < n; i++) { s += ((Math.random() * 2 - 1) - s) * .35; d[i] = s * Math.pow(1 - i / n, 2.6); } }
+  room = AC.createConvolver(); room.buffer = b; const w = AC.createGain(); w.gain.value = .9; room.connect(w); w.connect(out);
+}
+function tone(hz, at, len, gain, type, pan) {
+  const o = AC.createOscillator(), g = AC.createGain(), p = AC.createStereoPanner(); o.type = type || 'sine'; o.frequency.value = hz; p.pan.value = pan || 0; const t = AC.currentTime + at;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + Math.min(.5, len * .3)); g.gain.setTargetAtTime(0, t + len * .6, len * .28); o.connect(g); g.connect(p); p.connect(room); p.connect(out); o.start(t); o.stop(t + len * 2.2 + .3); voices.push(o);
+}
+function hush() { voices.forEach(o => { try { o.stop(); } catch (e) {} }); voices = []; }
+function sparkle() { if (!loud) return; sound(); [0, 7, 12, 19, 24].forEach((s, i) => tone(261.6 * 2 ** (s / 12), i * .09, 1.6, .05, 'sine', (i - 2) * .4)); }
+function arrive(sure) { if (!loud) return; sound(); const root = sure ? 65.4 : 73.4; (sure ? [0, 7, 12, 16, 19, 24, 31] : [0, 7, 10, 14, 19]).forEach((s, i) => { const f = root * 2 ** (s / 12); tone(f, i * .12, 4.2, .085 / (1 + i * .18), i < 2 ? 'triangle' : 'sine', (i % 2 ? .6 : -.6)); tone(f * 1.004, i * .12, 4.2, .04, 'sine', (i % 2 ? -.6 : .6)); }); }
+function singBack() { /* your own hum, given to a choir of stars */
+  if (!line) return; sound(); hush(); if (song) song.pause(); const g = AC.createGain(), t = AC.currentTime + .1; g.gain.value = 0; g.connect(room); g.connect(out); const V = [[1, .16, 'sine'], [2.003, .07, 'sine'], [.5, .10, 'triangle'], [3.01, .025, 'sine']].map(([m, a, k]) => { const o = AC.createOscillator(), q = AC.createGain(); o.type = k; q.gain.value = a; o.connect(q); q.connect(g); o.start(t); o.stop(t + line.length * .05 + 1.5); voices.push(o); return [o, m]; });
+  line.forEach((v, i) => { const at = t + i * .05; g.gain.setTargetAtTime(v === null ? 0 : 1, at, .04); if (v !== null) V.forEach(([o, m]) => o.frequency.setTargetAtTime(130.81 * 2 ** (v / 64) * m * (v < 64 ? 2 : 1), at, .018)); });
+}
+$('mute').onclick = () => { loud = !loud; $('mute').textContent = loud ? 'Sound on' : 'Sound off'; $('mute').setAttribute('aria-pressed', loud); if (!loud) hush(); };
+
+/* ---------- listening ---------- */
+const buf = new Float32Array(2048);
+function pitch() {   /* one voice, its pitch right now: only draws the wave; the search listens for itself */
+  an.getFloatTimeDomainData(buf); const sr = mic.sampleRate; let e = 0; for (const v of buf) e += v * v; e = Math.sqrt(e / buf.length); level += (Math.min(1, e * 7) - level) * .16;
+  if (e < .006) return null;
+  const lo = Math.floor(sr / 800), hi = Math.min(1000, Math.floor(sr / 75)); let run = 0; const d = new Float32Array(hi + 1);
+  for (let L = 1; L <= hi; L++) { let s = 0; for (let i = 0; i < 1000; i += 2) { const q = buf[i] - buf[i + L]; s += q * q; } run += s; d[L] = s * L / (run || 1); }
+  for (let L = lo; L < hi; L++) if (d[L] < .2) { while (L + 1 < hi && d[L + 1] < d[L]) L++; return Math.log2(sr / L / 130.81) * 12; }
+  return null;
+}
+function tick() {
+  if (!rec) return; const t = (performance.now() - t0) / 1000; trail.push([t / LONG, pitch()]); weave(trail); $('clock').textContent = Math.floor(t) + ' s';
+  const sung = trail.filter(p => p[1] !== null).length / trail.length * t;
+  $('say').textContent = t > 2.5 && sung < .6 ? 'I can\u2019t hear a tune yet. Come closer to the mic.' : sung < 6 ? 'Keep going\u2026' : 'That\u2019s enough to search. More helps.';
+  if (t >= LONG) return stop(); requestAnimationFrame(tick);
+}
+async function start() {
+  hush(); if (song) song.pause(); $('got').hidden = true; $('ask').hidden = false; document.body.classList.remove('told'); $('say').textContent = ''; trail = []; weave([]); scrollTo(0, 0);
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } }); }
+  catch (e) { $('say').textContent = e.name === 'NotFoundError' ? 'No microphone found on this laptop.' : 'The browser blocked the microphone. Allow it for this page, then tap again.'; return; }
+  mic = new AudioContext(); an = mic.createAnalyser(); an.fftSize = 4096; mic.createMediaStreamSource(stream).connect(an);
+  const parts = []; rec = new MediaRecorder(stream); rec.ondataavailable = e => parts.push(e.data); rec.onstop = () => send(new Blob(parts)); rec.start(); t0 = performance.now();
+  document.body.classList.add('on'); $('label').textContent = 'Stop'; tick();
+}
+function stop() { if (!rec) return; const r = rec; rec = null; r.stop(); stream.getTracks().forEach(t => t.stop()); mic.close(); document.body.classList.add('busy'); isBusy = true; $('label').textContent = '\u2026'; $('clock').textContent = ''; $('say').textContent = 'Searching'; sparkle(); }
+function rest() { document.body.classList.remove('on', 'busy'); isBusy = false; $('label').textContent = 'Hum'; $('clock').textContent = 'tap to start'; }
+async function send(blob) {
+  let r; try { r = await (await fetch('/find', { method: 'POST', body: blob })).json(); } catch (e) { rest(); $('say').textContent = 'The app has stopped. Start it again and reload.'; return; }
+  rest(); if (r.error) { $('say').textContent = r.error; return; }
+  if (r.state === 'quiet') { $('say').textContent = r.heard ? 'I only heard ' + r.heard.toFixed(1) + ' seconds of tune. Hum for about ten.' : 'I didn\u2019t hear a tune. Try again, closer to the mic.'; return; }
+  show(r);
+}
+
+/* ---------- answer ---------- */
+function hear(url, b, word) { const same = song && song.dataset.url === url && !song.paused; if (song) song.pause(); if (same) return; hush(); song = new Audio(url); song.dataset.url = url; song.onplay = () => b.textContent = 'Stop'; song.onpause = song.onended = () => b.textContent = word; song.onerror = () => b.textContent = 'No clip'; song.play().catch(() => b.textContent = word); }
+function show(r) {
+  hum = r.hum; hits = r.hits; line = r.line; const h = hits[0], sure = r.state === 'sure'; weave(line.map((v, i) => [i / line.length, v === null ? null : v * 12 / 64])); $('say').textContent = '';
+  $('tag').textContent = sure ? 'That\u2019s from' : 'I\u2019m not sure. My best guess is'; $('movie').textContent = h.movie; $('movie').className = h.movie.length > 16 ? 'long' : ''; $('song').textContent = h.song; $('who').textContent = [h.artist, h.year].filter(Boolean).join(', '); $('art').hidden = !h.art; if (h.art) $('art').src = h.art; $('play').hidden = !h.clip; $('play').textContent = 'Play the song';
+  $('others').replaceChildren(...hits.slice(1, sure ? 4 : 7).map(o => { const li = document.createElement('li'), im = new Image(), d = document.createElement('div'), m = document.createElement('p'), s = document.createElement('p'), b = document.createElement('button');
+    if (o.art) im.src = o.art; im.alt = ''; m.className = 'm'; m.textContent = o.movie; s.className = 's'; s.textContent = o.song; d.append(m, s); b.className = 'b sm'; b.textContent = 'Play'; b.setAttribute('aria-label', 'Play ' + o.song); b.onclick = () => hear(o.clip, b, 'Play'); li.append(im, d); if (o.clip) li.append(b); return li; }));
+  $('thanks').textContent = ''; $('teach').hidden = true; $('right').hidden = $('yes').hidden = $('no').hidden = false; $('ask').hidden = true; $('got').hidden = false; document.body.classList.add('told'); scrollTo(0, 0); $('movie').focus({ preventScroll: true }); arrive(sure);
+}
+async function teach(id) {
+  const r = await (await fetch('/teach', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hum, song: id }) })).json();
+  $('thanks').textContent = r.error || 'Noted, thank you.'; if (!r.error) $('teach').hidden = $('right').hidden = $('yes').hidden = $('no').hidden = true;
+}
+$('rec').onclick = () => rec ? stop() : start(); $('again').onclick = start; $('play').onclick = () => hear(hits[0].clip, $('play'), 'Play the song'); $('mine').onclick = singBack;
+$('yes').onclick = () => teach(hits[0].id); $('no').onclick = () => { $('teach').hidden = false; $('q').value = ''; $('found').replaceChildren(); $('q').focus(); };
+let wait; $('q').oninput = () => { clearTimeout(wait); wait = setTimeout(async () => { const r = await (await fetch('/songs?q=' + encodeURIComponent($('q').value))).json();
+  $('found').replaceChildren(...r.map(o => { const li = document.createElement('li'), b = document.createElement('button'); b.textContent = o.song + ', from ' + o.movie; b.onclick = () => teach(o.id); li.append(b); return li; }));
+  if (!r.length && $('q').value) { const li = document.createElement('li'); li.textContent = 'I don\u2019t know that song yet.'; li.style.padding = '9px 16px'; $('found').append(li); } }, 180); };
+const know = () => fetch('/about').then(r => r.json()).then(a => { $('which').textContent = a.songs ? a.names.join(', ') : 'It knows no songs yet. Feed it one first.'; $('size').textContent = a.songs + (a.songs === 1 ? ' song, ' : ' songs, ') + a.movies + (a.movies === 1 ? ' film' : ' films'); }); know();
+
+/* ---------- feeding full songs ---------- */
+let tape = null, feedT = 0, share = null; const fsay = t => $('fsay').textContent = t;
+$('feed').onclick = () => { hush(); if (song) song.pause(); $('box').showModal(); };
+async function feed(blob) { fsay('Learning the whole song\u2026'); let r; try { r = await (await fetch('/learn?' + new URLSearchParams(Object.assign({ song: $('fs').value, movie: $('fm').value }, $('fa').checked ? { album: 1 } : {})), { method: 'POST', body: blob })).json(); } catch (e) { return fsay('The app has stopped. Start it again and reload.'); } if (r.error) return fsay(r.error); if (r.parts) { fsay('Learned ' + r.parts.length + (r.parts.length === 1 ? ' song' : ' songs') + ' from ' + $('fm').value + ':'); $('parts').hidden = false; $('parts').replaceChildren(...r.parts.map(p => { const li = document.createElement('li'); li.textContent = p.title + ', ' + Math.floor(p.secs / 60) + ':' + String(p.secs % 60).padStart(2, '0'); return li; })); know(); return; }
+  fsay('Learned all of \u201c' + $('fs').value + '\u201d: ' + Math.floor(r.secs / 60) + ' min ' + r.secs % 60 + ' s. Hum any part of it.'); $('fs').value = ''; know(); }
+const named = () => { $('parts').hidden = true; if (($('fa').checked || $('fs').value.trim()) && $('fm').value.trim()) return true; fsay($('fa').checked ? 'Type the movie first.' : 'Type the song and the movie first.'); return false; };
+$('fa').onchange = () => { $('fsl').hidden = $('fa').checked; if (!tape) fsay($('fa').checked ? 'Play the album from the start to the end. It finds the songs inside by itself. Let the first ads finish, then press the button.' : 'Play the song from the start.'); };
+$('file').onclick = () => named() && $('fi').click(); $('fi').onchange = () => { const f = $('fi').files[0]; if (f) feed(f); $('fi').value = ''; };
+$('tab').onclick = async () => {
+  if (tape) { tape.stop(); return; } if (!named()) return;
+  try { share = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { suppressLocalAudioPlayback: false } }); } catch (e) { return fsay('No tab was shared.'); }
+  const a = share.getAudioTracks(); if (!a.length) { share.getTracks().forEach(t => t.stop()); return fsay('That tab came without sound. Try again and turn on \u201cshare tab audio\u201d.'); }
+  const parts = []; tape = new MediaRecorder(new MediaStream(a)); tape.ondataavailable = e => parts.push(e.data); feedT = performance.now(); const iv = setInterval(() => { const s = Math.floor((performance.now() - feedT) / 1000); fsay('Listening to the tab: ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + '. Press the button when the song ends.'); }, 500);
+  tape.onstop = () => { clearInterval(iv); tape = null; share.getTracks().forEach(t => t.stop()); $('tab').textContent = 'Listen to a browser tab'; feed(new Blob(parts)); }; a[0].onended = () => tape && tape.stop(); tape.start(1000); $('tab').textContent = 'It has ended';
+};
+addEventListener('resize', size); size(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
