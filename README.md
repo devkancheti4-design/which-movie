@@ -1,6 +1,6 @@
 # Which Movie?
 
-You remember a tune but not the film. Hum it, whistle it, sing the words or go "tum tum tum", and the app names the film and the song. Any key, any speed.
+You remember a tune but not the film. Hum it, whistle it or go "tum tum tum", and the app names the film and the song. Any key, any speed.
 
 It runs on your own machine. Your recording is never sent anywhere and the sound is thrown away after the search.
 
