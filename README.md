@@ -4,6 +4,18 @@ You remember a tune but not the film. Hum it, whistle it, sing the words or go "
 
 It runs on your own machine. Your recording is never sent anywhere and the sound is thrown away after the search.
 
+## Give it full songs
+
+It can only find a part of a song it has heard, so this matters more than anything else.
+
+| Test | With 30-second clips | With the full song |
+|---|---|---|
+| 13 parts of one song, the real singer with the music, searched among 151 tunes | 2 of 13 named first | **8 of 13 named first** |
+| The author's hum of another song | 64th place | **1st place**, after hearing 97 seconds of it |
+| 12 old melodies, hummed, whistled and sung as "tum tum" by a made-up singer, searched among the 12 | not tested | **36 of 36 named first** |
+
+It is not perfect, even then. Of 7 hums by the author of songs fed this way, 5 came first.
+
 ## Run it
 
 You need Python 3.10 or newer, `ffmpeg` and a C compiler (`cc`).
@@ -35,20 +47,18 @@ cc -O2 -fwrapv check_laws.c -o check && ./check
 
 Everything around the laws (listening, loops, the web page) is ordinary code.
 
-## How well it works
+## Strangers' humming
 
-**On real people it is still weak.** We took 160 hums and whistles from 20 people it had never heard (MLEnd Hums and Whistles) and searched 1,293 tunes:
+This is the hard test, and it is still weak here. We took 160 hums and whistles from 20 people it had never heard (MLEnd Hums and Whistles) and searched 1,293 tunes. All the music was clips of about 30 seconds, never a full song:
 
 | | Right tune first |
 |---|---|
-| One 30-second clip of each song | 1 of 160 |
+| One clip of each song | 1 of 160 |
 | About 12 recordings of each test song | 32 of 160 (20%) |
 
-It said "sure" 22 times and was right 15 times. That test was sealed and run once, on an earlier version that did not hold short notes ("tum tum") or hear high whistles. On a separate practice set of 160 hums, holding short notes moved it from 45 to 49 right.
+It said "sure" 22 times and was right 15 times. That test was sealed and run once, on an earlier version that did not hold short notes ("tum tum") or hear high whistles. On a separate practice set of 160 hums, holding short notes moved it from 45 to 49 right. Strangers' hums have not been tested against full songs yet.
 
-More music helps far more than anything else, so feed it full songs.
-
-`python3 test.py` checks a fresh copy with 12 old melodies, each hummed, whistled and sung as "tum tum" by a made-up singer. It gets 36 of 36. That is a check that your copy works, not a measure of real singing.
+`python3 test.py` repeats the 36 of 36 test on your own copy.
 
 ## What it can't do
 
